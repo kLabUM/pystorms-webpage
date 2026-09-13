@@ -4,13 +4,13 @@ Building Custom Scenarios
 
 Developing custom scenarios for contributing to the ``pystorms`` library or your personal use is really easy.
 
-**Steps for building a custom scenarios**
+**Steps for building a custom scenario**
 
 1. Anonymize the stormwater network, if you are considering contributing to the ``pystorms`` repository.
-2. Identify the event drivers (e.g. stormevents, tides). 
-3. Choose an objective and performance metric for evaluating the objective. 
-4. Decide on the state and action space. 
-5. Build the class and populate the yaml file. 
+2. Identify the event drivers (e.g. stormevents, tides).
+3. Choose an objective and performance metric for evaluating the objective.
+4. Decide on the state and action space.
+5. Build the class and populate the yaml file.
 
 Anonymize the stormwater network
 --------------------------------
@@ -35,7 +35,7 @@ More information on the anonymization routine and the code to do so can be found
 `here <https://github.com/kLabUM/AnonymizeINP/blob/master/AnonymizeFullRoutine.ipynb>`__.
 
 Once the network is anonymized, the names of the nodes, links, or any components that can be traced back to the original model have to be updated.
-Currently, we do not have a proper nomenclature style for renaming the network components, so we leave this up to the better judgement of the users. 
+Currently, we do not have a proper nomenclature style for renaming the network components, so we leave this up to the better judgement of the users.
 
 Event driver
 ------------
@@ -54,59 +54,102 @@ Choose the state and action space
 
 After choosing an appropriate performance measure for quantifying the control objective, pick the states (i.e., the network elements where certain states, such as flow, water level, or pollutant concentrations, are measured) and the action space (i.e., controllable network assets).
 
-Building ``pystorms`` scenario class
-------------------------------------
+Building the ``pystorms`` scenario class
+----------------------------------------
+
+Every scenario in the library follows the same shape, shown below. The network goes in ``pystorms/networks/<name>.inp`` and the state space, action space and performance targets in ``pystorms/config/<name>.yaml`` (see :doc:`contributing` for the yaml layout). The class reads both, hands them to the ``environment`` that drives SWMM, and computes the performance measure on every step.
+
 .. code:: python
 
-   def MyAwesomeScenario: # Choose a name for your Scenario 
+   from pystorms.environment import environment, validate_level
+   from pystorms.networks import load_network
+   from pystorms.config import load_config
+   from pystorms.scenarios import scenario
+   from pystorms.scenarios.scenario import validate_version
+   import yaml
+
+
+   class myawesomescenario(scenario):
        """
-       description of scenario 
+       One paragraph describing the network, the event and the objective.
 
+       Parameters
+       ----------
+       version : str
+           "1" is the scenario as published. Describe what "2" changes, or
+           state that only "1" is defined.
+       level : str
+           difficulty level of the instrumentation
 
-       Methods
-       -------
-       < make a note of any new methods implemented for the class >
-       
        Notes
        -----
-       < any additional information you would want to provide about the scenario >
-
+       Anything else worth knowing about the scenario.
        """
-       def __init__(self): # The scenario class ideally should not take any arguments
-           
-           # Scenario meta data is defined in the yaml file 
-           self.config = yaml.load(open(PATH + "/config/<scenario name>.yaml", "r"), yaml.FullLoader) # Meta data is loaded into the class as a dict file, which can be modified by the users. 
-           
-           # Load the network input file.
-           self.config["swmm_input"] = load_network(self.config["swmm_input"])
-           # Refer to adding a network for more details on how to contribute a network to the library
-           
-           # Create the simulation environment
-           self.env = environment(self.config, ctrl = True)
-               
-           # Create an object for logging data, this can include all the data being used for computing performance metrics and data that can be used for debugging
-           self.data_log = {"performance_measure" : [],
-                            "flows" : {},
-                            "flooding" : {}}
 
-           # Populate the data_log with elements whose measurements have to be recorded.
+       def __init__(self, version="1", level="1"):
+           # Validate the keywords first, before any simulation is opened.
+           # Name the versions this scenario defines; ("1",) if there is no second one.
+           self.version = validate_version(version, ("1", "2"), "myawesomescenario")
+           self.level = validate_level(level)
+
+           # Scenario meta data is defined in the yaml file
+           with open(load_config("myawesomescenario"), "r") as fh:
+               self.config = yaml.load(fh, yaml.FullLoader)
+
+           # Load the network input file
+           self.config["swmm_input"] = load_network(self.config["name"])
+
+           # Anything version 2 changes goes here: a tighter threshold, a
+           # different action space, or a rewritten copy of the network saved
+           # under pystorms.networks.derived_network_path(...)
+           self.threshold = 0.5
+           if self.version == "2":
+               self.threshold = 0.25
+
+           # Create the simulation environment
+           self.env = environment(
+               self.config, ctrl=True, version=self.version, level=self.level
+           )
+
+           # Create an object for logging data. Include everything used for the
+           # performance measure and anything useful for debugging. Keep the
+           # "performance_measure" and "simulation_time" keys.
+           self.data_log = {
+               "performance_measure": [],
+               "simulation_time": [],
+               "flow": {},
+               "flooding": {},
+           }
+
+           # Populate the data_log with the elements whose measurements are recorded
            for ID, attribute in self.config["performance_targets"]:
                self.data_log[attribute][ID] = []
-               
-       def step(self, actions, log= True):
-           # Step ahead and update the state 
-           _, done = self.env.step(actions)
-           
-           # A logger of the states, actions, performance targets, and any other useful information
+
+       def step(self, actions=None, log=True, level=None, version=None):
+           # Implement the actions and step ahead. The environment applies the
+           # level the scenario was built with unless one is passed explicitly.
+           done = self.env.step(actions, level=level)
+
+           # Log the states, actions, performance targets, and anything else useful
            if log:
-                self._logger()
-           
-           # Create a performance measure 
+               self._logger()
+
+           # Compute the performance measure for this step
            __performance = 0.0
-           
            for ID, attribute in self.config["performance_targets"]:
-               """
-               Implement your performance evaluation here.
-               """               
-               self.data_log["performance_measure"].append(__performance)
+               value = self.env.methods[attribute](ID)
+               # Implement your performance evaluation here, for example
+               if attribute == "flooding" and value > 0.0:
+                   __performance += 10 ** 6
+               if attribute == "flow" and value > self.threshold:
+                   __performance += (value - self.threshold) * 10.0
+
+           self.data_log["performance_measure"].append(__performance)
+
+           # Close the simulation when the event ends
+           if done:
+               self.env.terminate()
+
            return done
+
+The base class provides :code:`state()`, :code:`performance()`, :code:`save()`, :code:`terminate()` and context manager support, so the new scenario behaves like the shipped ones. The difficulty levels come for free from the ``environment``: the fault schedule is drawn from the state and action space in the yaml file, and applied to every reading and every command.

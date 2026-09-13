@@ -5,7 +5,17 @@ Advanced
 Multi-processing
 ================
 
-pystorms environments can be seamlessly adopted for multiprocessing
+pystorms environments can be seamlessly adopted for multiprocessing.
+SWMM allows a single open simulation per process, so running scenarios in
+separate processes is the way to evaluate several controllers at once.
+
+.. note::
+
+   Every process running the same scenario writes the same ``.rpt`` and
+   ``.out`` files, and every process building the same version 2 scenario
+   rewrites the same derived network file, in the cache directory. Give each
+   worker its own directory by setting ``PYSTORMS_CACHE`` before it imports
+   pystorms, for example to a ``tempfile.mkdtemp()`` path.
 
 .. code:: ipython3
 
@@ -193,32 +203,36 @@ vector are listed in the ``env.env.methods`` dictionary.
 
     {'depthN': <bound method environment._getNodeDepth of <pystorms.environment.environment object at 0x11929d690>>,
      'depthL': <bound method environment._getLinkDepth of <pystorms.environment.environment object at 0x11929d690>>,
+     'volumeN': <bound method environment._getNodeVolume of <pystorms.environment.environment object at 0x11929d690>>,
+     'volumeL': <bound method environment._getLinkVolume of <pystorms.environment.environment object at 0x11929d690>>,
      'flow': <bound method environment._getLinkFlow of <pystorms.environment.environment object at 0x11929d690>>,
      'flooding': <bound method environment._getNodeFlooding of <pystorms.environment.environment object at 0x11929d690>>,
      'inflow': <bound method environment._getNodeInflow of <pystorms.environment.environment object at 0x11929d690>>,
      'pollutantN': <bound method environment._getNodePollutant of <pystorms.environment.environment object at 0x11929d690>>,
-     'pollutantL': <bound method environment._getLinkPollutant of <pystorms.environment.environment object at 0x11929d690>>}
+     'pollutantL': <bound method environment._getLinkPollutant of <pystorms.environment.environment object at 0x11929d690>>,
+     'simulation_time': <bound method environment._getCurrentSimulationDateTime of <pystorms.environment.environment object at 0x11929d690>>}
 
 
 
-Let us say, we want to use volume as a state. All we have to do is add
-the function call reading volume to the dict.
+Let us say, we want to use the hydraulic head in a node as a state, which is
+not one of the built in queries. All we have to do is add a function call
+reading it to the dict.
 
 .. code:: ipython3
 
-    def _getNodeVolume(NodeID):
-        return env.env.sim._model.getNodeResult(NodeID, tkai.NodeResults.newVolume.value)
+    def _getNodeHead(NodeID):
+        return env.env.sim._model.getNodeResult(NodeID, tkai.NodeResults.newHead.value)
 
 `env` refers to the scenario being initialized.
 For example, if the scenario was initialized as `sce` the first class in the return statement would be `sce`. env in `<scenario class>.env` refers to the environment class used to communicate with pyswmm/EPA-SWMM.
 `sim._model` refers to the EPA-SWMM simulation initialized by invoking the scenario class.
-`getNodeResult` is the functional call that queries the volume from the EPA-SWMM.
+`getNodeResult` is the functional call that queries the head from EPA-SWMM.
 
 .. code:: ipython3
 
-    env.env.methods["volumeN"] = _getNodeVolume
+    env.env.methods["headN"] = _getNodeHead
 
-Lets add volume to the state vector
+Lets add the head to the state vector
 
 .. code:: ipython3
 
@@ -235,10 +249,10 @@ Lets add volume to the state vector
 
 .. code:: ipython3
 
-    env.config["states"].append(('P1', 'volumeN'))
-    env.config["states"].append(('P2', 'volumeN'))
+    env.config["states"].append(('P1', 'headN'))
+    env.config["states"].append(('P2', 'headN'))
 
-*NOTE:* Arguments to the volume function are tuple appended to the config dict. Refer to `environment.py <https://github.com/kLabUM/pystorms/blob/ffa3564ef5f80811ca246b10ffeb0e38f36befdb/pystorms/environment.py#L74>`_ for more details on how state vector is populated. 
+*NOTE:* Each state is a tuple of the element ID and the name of the query. Refer to `environment.py <https://github.com/kLabUM/pystorms/blob/master/pystorms/environment.py>`_ for more details on how the state vector is populated.
 
 
 .. code:: ipython3
@@ -250,12 +264,12 @@ Lets add volume to the state vector
 
 .. parsed-literal::
 
-    [('P1', 'depthN'), ('P2', 'depthN'), ('P1', 'volumeN'), ('P2', 'volumeN')]
+    [('P1', 'depthN'), ('P2', 'depthN'), ('P1', 'headN'), ('P2', 'headN')]
 
 
 
-Now when ``env.state()`` is called, it returns all both depth and volume
-in nodes
+Now when ``env.state()`` is called, it returns both the depth and the head
+in the nodes
 
 .. code:: ipython3
 
@@ -284,19 +298,19 @@ Example
         import matplotlib.pyplot as plt
 
 
-        # Create the function call for reading volume
-        def getNodeVolume(NodeID):
-            return env.env.sim._model.getNodeResult(NodeID, tkai.NodeResults.newVolume.value)
+        # Create the function call for reading the head
+        def getNodeHead(NodeID):
+            return env.env.sim._model.getNodeResult(NodeID, tkai.NodeResults.newHead.value)
 
 
         # Initalize scenario
         env = pystorms.scenarios.theta()
 
         # Update the methods dict
-        env.env.methods["volumeN"] = getNodeVolume
+        env.env.methods["headN"] = getNodeHead
         # Update state vector
-        env.env.config["states"].append(("P1", "volumeN"))
-        env.env.config["states"].append(("P2", "volumeN"))
+        env.env.config["states"].append(("P1", "headN"))
+        env.env.config["states"].append(("P2", "headN"))
 
         done = False
         data = []
@@ -305,7 +319,7 @@ Example
             done = env.step([1, 1])
             data.append(state)
 
-        data = pd.DataFrame(data, columns=["depthP1", "depthP2", "volumeP1", "volumeP2"])
+        data = pd.DataFrame(data, columns=["depthP1", "depthP2", "headP1", "headP2"])
         data.plot()
         plt.show()
 
@@ -397,11 +411,16 @@ vector of length 12.
 Users are not limited to the flows in the network. They are allowed to
 access any value computed by the swmm network.
 
-Supported state queries: 
+Supported state queries:
         * ``depthN``     : Depth in nodes
-        * ``depthL``     : Depth in links 
-        * ``flow``       : Flow in links/orifices/weir 
-        * ``flooding``   : Flooding in nodes 
-        * ``pollutantN`` : Pollutant in nodes 
-        * ``pollutantL`` : Pollutant in links
+        * ``depthL``     : Depth in links
+        * ``volumeN``    : Volume in nodes
+        * ``volumeL``    : Volume in links
+        * ``flow``       : Flow in links/orifices/weirs
+        * ``flooding``   : Flooding in nodes
         * ``inflow``     : Inflow into nodes
+        * ``pollutantN`` : Pollutant concentration in nodes; the state tuple carries the pollutant name as a third entry
+        * ``pollutantL`` : Pollutant concentration in links; likewise
+
+At levels 2 and 3 the noise, drift and bias are applied to every entry of the
+state vector, custom ones included. See :doc:`versions_and_levels`.
