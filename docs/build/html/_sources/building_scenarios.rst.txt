@@ -86,7 +86,7 @@ Every scenario in the library follows the same shape, shown below. The network g
        Anything else worth knowing about the scenario.
        """
 
-       def __init__(self, version="1", level="1"):
+       def __init__(self, version="1", level="1", seed=None):
            # Validate the keywords first, before any simulation is opened.
            # Name the versions this scenario defines; ("1",) if there is no second one.
            self.version = validate_version(version, ("1", "2"), "myawesomescenario")
@@ -106,9 +106,14 @@ Every scenario in the library follows the same shape, shown below. The network g
            if self.version == "2":
                self.threshold = 0.25
 
-           # Create the simulation environment
+           # Create the simulation environment. seed makes the faults of
+           # levels 2 and 3 repeatable; pass it through unchanged.
            self.env = environment(
-               self.config, ctrl=True, version=self.version, level=self.level
+               self.config,
+               ctrl=True,
+               version=self.version,
+               level=self.level,
+               seed=seed,
            )
 
            # Create an object for logging data. Include everything used for the

@@ -2,7 +2,7 @@
 Versions and levels
 ===================
 
-``pystorms`` 2.0 adds two keywords to every scenario.
+``pystorms`` 2.0 adds three keywords to every scenario.
 
 ``version`` selects the network. ``"1"`` is the scenario as originally
 published and is the default. ``"2"`` is a harder variant of the same network,
@@ -13,17 +13,20 @@ default and reports the true state. ``"2"`` adds reading noise, sensor drift
 and calibration bias, and lets valves stick. ``"3"`` intensifies all of that
 and adds sensors that drop out entirely.
 
-The two are independent, so you can hold the network fixed and vary only the
-measurement quality, which is usually what you want when testing whether a
-controller is robust or merely tuned.
+``seed`` makes the faults of levels 2 and 3 repeatable. It is optional and
+described under `Seeding`_.
+
+``version`` and ``level`` are independent, so you can hold the network fixed
+and vary only the measurement quality, which is usually what you want when
+testing whether a controller is robust or merely tuned.
 
 .. code:: python
 
    import pystorms
 
-   env = pystorms.scenarios.theta(version="2", level="3")
+   env = pystorms.scenarios.theta(version="2", level="3", seed=42)
 
-Both keywords accept integers as well as strings. A value a scenario does not
+``version`` and ``level`` accept integers as well as strings. A value a scenario does not
 define raises ``ValueError`` before any simulation is opened, so asking *beta*
 or *zeta* for ``version="2"``, or any scenario for ``level="4"``, fails
 immediately rather than silently running the default.
@@ -167,11 +170,21 @@ The schedule is available on the environment object, ``env.env``:
 Seeding
 -------
 
-The faults are drawn from numpy's global random state. Two runs of the same
-scenario are therefore not the same experiment unless you seed first. There is
-no ``seed`` argument on the scenarios themselves, so seed ``numpy.random``
-before construction, once at the top of a benchmark script, and record the seed
-alongside the numbers:
+The faults and the reading noise are random, so two runs of the same scenario
+are not the same experiment unless you seed them. Pass ``seed`` when building
+the scenario and record it alongside the numbers:
+
+.. code:: python
+
+   env = pystorms.scenarios.theta(level="3", seed=42)
+
+With ``seed``, the faults and the noise come from a generator private to the
+scenario. Nothing else in your script that uses ``numpy.random`` changes them,
+and the scenario does not disturb numpy's global random state.
+
+Without ``seed`` they are drawn from numpy's global random state. Seeding numpy
+before construction therefore also works, and ``np.random.seed(42)`` gives the
+same faults as ``seed=42``:
 
 .. code:: python
 
@@ -195,8 +208,7 @@ seeds keeps a single lucky fault schedule from deciding the answer:
    def evaluate(controller, level, seeds=(1, 2, 3)):
        scores = []
        for seed in seeds:
-           np.random.seed(seed)
-           with pystorms.scenarios.theta(level=level) as env:
+           with pystorms.scenarios.theta(level=level, seed=seed) as env:
                done = False
                while not done:
                    done = env.step(controller(env.state()))

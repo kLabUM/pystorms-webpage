@@ -80,7 +80,7 @@ To run a stormwater control simulation using ``pystorms``, a **scenario** must f
 
 As seen in the code above, a scenario is called by defining a class (e.g. :code:`env`) that initializes the default simulation modules specific for the corresponding scenario. In the code above, the corresponding scenario is *theta*, which is a basic stormwater control scenario developed specifically for testing and debugging of new code and/or control algorithms in :code:`pystorms`.
 
-For the example above, the scenario class is defined using the default precipitation event and control objective of the theta scenario; it is defined fully by the following line of code: :code:`env = pystorms.scenarios.theta()`. Every scenario also accepts a ``version`` and a ``level`` keyword, described in :doc:`versions_and_levels`.
+For the example above, the scenario class is defined using the default precipitation event and control objective of the theta scenario; it is defined fully by the following line of code: :code:`env = pystorms.scenarios.theta()`. Every scenario also accepts a ``version``, a ``level`` and a ``seed`` keyword, described in :doc:`versions_and_levels`.
 
 2. Delineate a simulation
 

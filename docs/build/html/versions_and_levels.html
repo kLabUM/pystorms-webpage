@@ -483,7 +483,7 @@
                   
   <section id="versions-and-levels">
 <h1>Versions and levels<a class="headerlink" href="#versions-and-levels" title="Link to this heading">#</a></h1>
-<p><code class="docutils literal notranslate"><span class="pre">pystorms</span></code> 2.0 adds two keywords to every scenario.</p>
+<p><code class="docutils literal notranslate"><span class="pre">pystorms</span></code> 2.0 adds three keywords to every scenario.</p>
 <p><code class="docutils literal notranslate"><span class="pre">version</span></code> selects the network. <code class="docutils literal notranslate"><span class="pre">&quot;1&quot;</span></code> is the scenario as originally
 published and is the default. <code class="docutils literal notranslate"><span class="pre">&quot;2&quot;</span></code> is a harder variant of the same network,
 defined for <em>theta</em>, <em>alpha</em>, <em>gamma</em>, <em>delta</em> and <em>epsilon</em>.</p>
@@ -491,15 +491,17 @@ defined for <em>theta</em>, <em>alpha</em>, <em>gamma</em>, <em>delta</em> and <
 default and reports the true state. <code class="docutils literal notranslate"><span class="pre">&quot;2&quot;</span></code> adds reading noise, sensor drift
 and calibration bias, and lets valves stick. <code class="docutils literal notranslate"><span class="pre">&quot;3&quot;</span></code> intensifies all of that
 and adds sensors that drop out entirely.</p>
-<p>The two are independent, so you can hold the network fixed and vary only the
-measurement quality, which is usually what you want when testing whether a
-controller is robust or merely tuned.</p>
+<p><code class="docutils literal notranslate"><span class="pre">seed</span></code> makes the faults of levels 2 and 3 repeatable. It is optional and
+described under <a class="reference internal" href="#seeding">Seeding</a>.</p>
+<p><code class="docutils literal notranslate"><span class="pre">version</span></code> and <code class="docutils literal notranslate"><span class="pre">level</span></code> are independent, so you can hold the network fixed
+and vary only the measurement quality, which is usually what you want when
+testing whether a controller is robust or merely tuned.</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">pystorms</span>
 
-<span class="n">env</span> <span class="o">=</span> <span class="n">pystorms</span><span class="o">.</span><span class="n">scenarios</span><span class="o">.</span><span class="n">theta</span><span class="p">(</span><span class="n">version</span><span class="o">=</span><span class="s2">"2"</span><span class="p">,</span> <span class="n">level</span><span class="o">=</span><span class="s2">"3"</span><span class="p">)</span>
+<span class="n">env</span> <span class="o">=</span> <span class="n">pystorms</span><span class="o">.</span><span class="n">scenarios</span><span class="o">.</span><span class="n">theta</span><span class="p">(</span><span class="n">version</span><span class="o">=</span><span class="s2">"2"</span><span class="p">,</span> <span class="n">level</span><span class="o">=</span><span class="s2">"3"</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">42</span><span class="p">)</span>
 </pre></div>
 </div>
-<p>Both keywords accept integers as well as strings. A value a scenario does not
+<p><code class="docutils literal notranslate"><span class="pre">version</span></code> and <code class="docutils literal notranslate"><span class="pre">level</span></code> accept integers as well as strings. A value a scenario does not
 define raises <code class="docutils literal notranslate"><span class="pre">ValueError</span></code> before any simulation is opened, so asking <em>beta</em>
 or <em>zeta</em> for <code class="docutils literal notranslate"><span class="pre">version=&quot;2&quot;</span></code>, or any scenario for <code class="docutils literal notranslate"><span class="pre">level=&quot;4&quot;</span></code>, fails
 immediately rather than silently running the default.</p>
@@ -658,11 +660,18 @@ to log it next to what the controller saw:</p>
 </section>
 <section id="seeding">
 <h3>Seeding<a class="headerlink" href="#seeding" title="Link to this heading">#</a></h3>
-<p>The faults are drawn from numpy’s global random state. Two runs of the same
-scenario are therefore not the same experiment unless you seed first. There is
-no <code class="docutils literal notranslate"><span class="pre">seed</span></code> argument on the scenarios themselves, so seed <code class="docutils literal notranslate"><span class="pre">numpy.random</span></code>
-before construction, once at the top of a benchmark script, and record the seed
-alongside the numbers:</p>
+<p>The faults and the reading noise are random, so two runs of the same scenario
+are not the same experiment unless you seed them. Pass <code class="docutils literal notranslate"><span class="pre">seed</span></code> when building
+the scenario and record it alongside the numbers:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">env</span> <span class="o">=</span> <span class="n">pystorms</span><span class="o">.</span><span class="n">scenarios</span><span class="o">.</span><span class="n">theta</span><span class="p">(</span><span class="n">level</span><span class="o">=</span><span class="s2">"3"</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">42</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>With <code class="docutils literal notranslate"><span class="pre">seed</span></code>, the faults and the noise come from a generator private to the
+scenario. Nothing else in your script that uses <code class="docutils literal notranslate"><span class="pre">numpy.random</span></code> changes them,
+and the scenario does not disturb numpy’s global random state.</p>
+<p>Without <code class="docutils literal notranslate"><span class="pre">seed</span></code> they are drawn from numpy’s global random state. Seeding numpy
+before construction therefore also works, and <code class="docutils literal notranslate"><span class="pre">np.random.seed(42)</span></code> gives the
+same faults as <code class="docutils literal notranslate"><span class="pre">seed=42</span></code>:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 
 <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">seed</span><span class="p">(</span><span class="mi">42</span><span class="p">)</span>
@@ -680,8 +689,7 @@ seeds keeps a single lucky fault schedule from deciding the answer:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">evaluate</span><span class="p">(</span><span class="n">controller</span><span class="p">,</span> <span class="n">level</span><span class="p">,</span> <span class="n">seeds</span><span class="o">=</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">)):</span>
     <span class="n">scores</span> <span class="o">=</span> <span class="p">[]</span>
     <span class="k">for</span> <span class="n">seed</span> <span class="ow">in</span> <span class="n">seeds</span><span class="p">:</span>
-        <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">seed</span><span class="p">(</span><span class="n">seed</span><span class="p">)</span>
-        <span class="k">with</span> <span class="n">pystorms</span><span class="o">.</span><span class="n">scenarios</span><span class="o">.</span><span class="n">theta</span><span class="p">(</span><span class="n">level</span><span class="o">=</span><span class="n">level</span><span class="p">)</span> <span class="k">as</span> <span class="n">env</span><span class="p">:</span>
+        <span class="k">with</span> <span class="n">pystorms</span><span class="o">.</span><span class="n">scenarios</span><span class="o">.</span><span class="n">theta</span><span class="p">(</span><span class="n">level</span><span class="o">=</span><span class="n">level</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="n">seed</span><span class="p">)</span> <span class="k">as</span> <span class="n">env</span><span class="p">:</span>
             <span class="n">done</span> <span class="o">=</span> <span class="kc">False</span>
             <span class="k">while</span> <span class="ow">not</span> <span class="n">done</span><span class="p">:</span>
                 <span class="n">done</span> <span class="o">=</span> <span class="n">env</span><span class="o">.</span><span class="n">step</span><span class="p">(</span><span class="n">controller</span><span class="p">(</span><span class="n">env</span><span class="o">.</span><span class="n">state</span><span class="p">()))</span>
