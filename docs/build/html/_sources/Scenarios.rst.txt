@@ -25,7 +25,7 @@ Each scenario comprises the following:
         :widths: 5, 10, 10, 10
         :header-rows: 1
 
-Please refer to the manuscript for additional details on the individual scenarios.
+Please refer to the `manuscript <https://doi.org/10.1016/j.envsoft.2023.105635>`_ for additional details on the individual scenarios.
 
 Jupyter Notebooks
 =================

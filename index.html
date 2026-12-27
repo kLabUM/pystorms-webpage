@@ -42,23 +42,20 @@
 			<h2> A simulation sandbox for the development and evaluation of stormwater control algorithms </h2>
 			<br>
 			<p style="padding-bottom: 0px;padding-top: 5px;font-size: 12pt;">
-			Welcome! We’ve developed pystorms with the objective of making the research of stormwater control more accessible.
-			This open-source python package provides a curated collection of diverse stormwater networks and rain events, coupled with a streamlined programming interface and a stormwater simulator to provide a standalone package for developing and evaluating stormwater control algorithms.
-			Please refer to the manuscript for more details on the motivation behind this effort.
+			Welcome! We built pystorms to make stormwater control research easier to get into.
+			It packages stormwater networks, rain events and a simulator behind one small Python interface, so you can test a control algorithm in a few lines.
+			The <a href="https://doi.org/10.1016/j.envsoft.2023.105635" style="color: #003153" target="_blank">paper</a> explains why we built it.
 			</p>
 
 			<h3> Getting Started </h3>
 			<p style="font-size: 12pt;">
-			<em> pystorms </em> is available on pypi and can be directly installed using pip.
-			It is supported on OSX, Linux, and Windows.
-			<em> pystorms </em> requires Python 3.9 or newer, and installs pyswmm(&ge; 1.0.1), swmmio(&ge; 0.6.11), numpy(&ge; 1.18.4), pandas(&ge; 1.0), and PyYAML(&ge; 5.3) with it.
-			Please raise an issue on the repository or reach out if you encounter any installation issues.
+			<em> pystorms </em> runs on macOS, Linux and Windows with Python 3.9 or newer. Install it with pip, and <a href="https://github.com/kLabUM/pystorms/issues" style="color: #003153" target="_blank">raise an issue</a> if anything goes wrong.
 			</p>
 			<br>
 			<pre style="padding-bottom: 1px;padding-top: 1px; background-color: #f6f5f5;border-radius: 5px;"><code> pip install pystorms</code></pre>
 			<br>
 			<p style="font-size: 12pt;">
-			In <em> pystorms </em>, control of stormwater networks is abstracted as scenarios, named after letters from Greek alphabet.
+			Control problems come as scenarios, named after Greek letters.
 			</p>
 			<br>
     <div style="background: #ffffff;overflow:auto;width:auto;padding:.2em .6em;font-family: Consolas;background-color: #f6f5f5;border-radius: 5px;">
@@ -66,9 +63,7 @@
 <span style="color: #008800; font-weight: bold">import</span> <span style="color: #0e84b5; font-weight: bold">pystorms</span>
 
 <span style="color: #008800; font-weight: bold">def</span> controller(state):
-    <span style="color: #919191">"""
-    Your control algorithm that generates actions based on state information.
-    """</span>
+    <span style="color: #919191"># your control algorithm: state in, actions out</span>
     <span style="color: #008800; font-weight: bold">return</span> actions
 
 env = pystorms.scenarios.theta()
@@ -81,21 +76,23 @@ done = <span style="color: #007020">False</span>
 </pre></div>
 			<br>
 			<p style="font-size: 12pt;">
-			Scenario theta is a synthetic example for prototyping control algorithms.
-			Six other scenarios inspired from real-world stormwater are included to provide realistic examples for evaluating stormwater control algorithms.
-			Please refer to the <a href="./docs/build/html/index.html" style="color: #003153" target="_blank">documentation</a> for more details.
+			theta is a small synthetic network for prototyping. The other six scenarios are based on real stormwater systems.
+			The <a href="./docs/build/html/index.html" style="color: #003153" target="_blank">documentation</a> covers each one.
 			</p>
 
 			<h3> What's new in 2.0 </h3>
 			<p style="font-size: 12pt;">
-			Every scenario now takes two keywords. <code>version</code> selects the network: <code>"1"</code> is the scenario as published, and <code>"2"</code> is a harder variant of the same network for theta, alpha, gamma, delta and epsilon.
-			<code>level</code> decides how trustworthy the instrumentation is: <code>"1"</code> reports the true state, <code>"2"</code> adds sensor noise, drift and calibration bias and lets valves stick, and <code>"3"</code> intensifies all of that and adds sensors that drop out.
-			The two are independent, so a controller can be tested on a fixed network while only the measurement quality changes.
+			Every scenario takes three new keywords:
 			</p>
+			<ul>
+				<li><code>version</code> picks the network. <code>"2"</code> is a harder variant of theta, alpha, gamma, delta and epsilon.</li>
+				<li><code>level</code> sets how much you can trust the instruments. <code>"2"</code> adds sensor noise, drift and bias, and valves that stick. <code>"3"</code> makes all of that worse and adds sensors that drop out.</li>
+				<li><code>seed</code> makes the faults repeatable.</li>
+			</ul>
 			<br>
     <div style="background: #ffffff;overflow:auto;width:auto;padding:.2em .6em;font-family: Consolas;background-color: #f6f5f5;border-radius: 5px;">
 <pre style="margin: 0;line-height: 125%">
-env = pystorms.scenarios.theta(version=<span style="color: #a31515">"2"</span>, level=<span style="color: #a31515">"3"</span>)
+env = pystorms.scenarios.theta(version=<span style="color: #a31515">"2"</span>, level=<span style="color: #a31515">"3"</span>, seed=42)
 done = <span style="color: #007020">False</span>
 
 <span style="color: #008800; font-weight: bold">while</span> <span style="font-weight: bold">not</span> done:
@@ -104,46 +101,36 @@ done = <span style="color: #007020">False</span>
 </pre></div>
 			<br>
 			<p style="font-size: 12pt;">
-			The faults are drawn at random when the scenario is built, so pass <code>seed</code>, as in <code>theta(level="3", seed=42)</code>, for a repeatable comparison.
-			The <a href="./docs/build/html/versions_and_levels.html" style="color: #003153" target="_blank">versions and levels</a> page documents the changes to each scenario and what each level does, and the <a href="https://github.com/kLabUM/pystorms/blob/master/CHANGELOG.md" style="color: #003153" target="_blank">changelog</a> lists everything else that changed.
+			The defaults have not changed, so existing scripts run as before.
+			See <a href="./docs/build/html/versions_and_levels.html" style="color: #003153" target="_blank">versions and levels</a> for the details and the <a href="https://github.com/kLabUM/pystorms/blob/master/CHANGELOG.md" style="color: #003153" target="_blank">changelog</a> for everything else.
 			</p>
 
 			<h3 id="version2"> Version 2 scenarios </h3>
-			<p style="font-size: 12pt;">
-			Version 2 tightens the objective and modifies the network so that a controller tuned for the original scenario has less room to look good. Version 1 is untouched and stays the default.
-			</p>
 			<table class="pystorms">
 				<tr><th style="width:12%">Scenario</th><th>What version 2 changes</th></tr>
-				<tr><td>theta</td><td>Flow threshold halved to 0.25 m&sup3;/s. The first basin is half as deep. The event ends a day and a half earlier.</td></tr>
-				<tr><td>alpha</td><td>The five weirs join the five orifices in the action space, for ten controllable assets. Every orifice is widened to the interceptor diameter.</td></tr>
-				<tr><td>gamma</td><td>Flow threshold lowered from 4.0 to 3.0. Basins 5 and 9 are removed from the state space, the action space and the performance targets.</td></tr>
-				<tr><td>delta</td><td>Outflow threshold lowered from 12.0 to 0.5. The event runs three days longer with 30&nbsp;percent more rainfall. The downstream conduit restrictions and the uncontrollable subcatchment flooding are removed, and the routing step is fixed at five seconds so every run has the same number of steps.</td></tr>
-				<tr><td>epsilon</td><td>TSS loading threshold lowered to 70&nbsp;percent of the original. The event runs to the middle of February with 10&nbsp;percent more rainfall.</td></tr>
-				<tr><td>beta, zeta</td><td>No second version. Asking for one raises <code>ValueError</code>.</td></tr>
+				<tr><td>theta</td><td>Flow threshold halved to 0.25 m&sup3;/s, first basin half as deep, shorter event.</td></tr>
+				<tr><td>alpha</td><td>Five weirs join the action space, for ten controllable assets. Wider orifices.</td></tr>
+				<tr><td>gamma</td><td>Flow threshold lowered from 4.0 to 3.0. Basins 5 and 9 removed.</td></tr>
+				<tr><td>delta</td><td>Outflow threshold lowered from 12.0 to 0.5. Three more days and 30&nbsp;percent more rain.</td></tr>
+				<tr><td>epsilon</td><td>TSS loading threshold cut to 70&nbsp;percent. Longer event with 10&nbsp;percent more rain.</td></tr>
+				<tr><td>beta, zeta</td><td>No version 2.</td></tr>
 			</table>
-			<p style="font-size: 12pt;">
-			The version 2 network is built when the scenario is constructed, by rewriting the shipped SWMM input file. The copy goes to a per user cache directory (<code>PYSTORMS_CACHE</code>, or <code>~/.cache/pystorms/networks</code>), never into the installed package.
-			</p>
 
 			<h3 id="baselines"> Baseline controllers </h3>
 			<p style="font-size: 12pt;">
-			Every version 2 scenario ships with two rule based controllers to measure against, plus the uncontrolled response. Their parameters were tuned by Bayesian optimization on level 1 and then evaluated as-is on levels 2 and 3, so the tables below show how much of a controller's benefit survives noisy sensors and sticking valves. The implementations, the tuned parameters, the optimization scripts and the plotting code live in the
-			<a href="https://github.com/kLabUM/pystorms/tree/master/baseline_controllers" style="color: #003153" target="_blank">baseline_controllers</a> directory of the repository.
+			Each version 2 scenario comes with rule based controllers to compare against. We tuned them with Bayesian optimization at level 1 and ran them unchanged at levels 2 and 3.
+			The code and tuned parameters are in <a href="https://github.com/kLabUM/pystorms/tree/master/baseline_controllers" style="color: #003153" target="_blank">baseline_controllers</a>, and the method is in <a href="https://doi.org/10.1061/JWRMD5.WRENG-7336" style="color: #003153" target="_blank">Dantzer et al. (2026)</a>.
 			</p>
 			<table class="pystorms">
-				<tr><th style="width:12%">Scenario</th><th style="width:22%">Controller</th><th>Idea</th></tr>
-				<tr><td>theta, gamma, epsilon</td><td>Constant flow</td><td>Each outlet targets a fixed release rate, chosen by the optimizer. Valve positions follow from the orifice equation and the measured depth.</td></tr>
-				<tr><td>theta, gamma, epsilon</td><td>Equal filling</td><td>Basins release in proportion to how full they are relative to the network average, so no single basin floods while others sit empty.</td></tr>
-				<tr><td>alpha</td><td>Structural</td><td>Orifices fully open, weirs fixed at optimized crest settings. No feedback.</td></tr>
-				<tr><td>alpha</td><td>Constant flow, equal filling</td><td>As above, over the ten controllable orifices and weirs.</td></tr>
-				<tr><td>delta</td><td>Static plus rule</td><td>Fixed positions for the four weirs, plus a depth at which the infiltration basin valve opens.</td></tr>
-				<tr><td>delta</td><td>Proportional outflow</td><td>Adds proportional feedback on the network outflow to the static positions, releasing more when the outflow is far below its threshold and the basins are within their depth bounds.</td></tr>
+				<tr><th style="width:22%">Controller</th><th style="width:22%">Scenarios</th><th>Idea</th></tr>
+				<tr><td>Constant flow</td><td>theta, alpha, gamma, epsilon</td><td>Each outlet holds a fixed release rate.</td></tr>
+				<tr><td>Equal filling</td><td>theta, alpha, gamma, epsilon</td><td>Basins release in proportion to how full they are.</td></tr>
+				<tr><td>Structural</td><td>alpha</td><td>Orifices open, weirs at fixed settings.</td></tr>
+				<tr><td>Static plus rule</td><td>delta</td><td>Fixed weir positions, plus a depth that opens the infiltration basin valve.</td></tr>
+				<tr><td>Proportional outflow</td><td>delta</td><td>Static positions plus feedback on the network outflow.</td></tr>
 			</table>
-			<p style="font-size: 12pt;">
-			Performance on the version 2 scenarios, lower is better. Percentages are relative to the uncontrolled response at the same level.
-			</p>
 			<table class="pystorms results">
-				<caption>Single seeded fault schedule per level, as used for the manuscript figures. The epsilon rows were computed before the 2.0 fix to the pollutant reading described below, which shifts its numbers by about a tenth of a percent. A controller can do worse than no control at level 3: gamma's constant flow and both delta controllers do, because they keep acting on readings that are no longer true.</caption>
+				<caption>Performance on version 2, lower is better. Percentages are relative to no control at the same level, for one seeded fault schedule per level. At level 3, gamma's constant flow and both delta controllers do worse than no control. The epsilon rows predate the pollutant fix below.</caption>
 				<tr class="group"><th>theta</th><th>Level</th><th>Uncontrolled</th><th>Constant flow</th><th>Equal filling</th><th></th></tr>
 				<tr><td></td><td>1</td><td class="num">6.92e+03</td><td class="num">5.45e+03 (&minus;21.2%)</td><td class="num">5.42e+03 (&minus;21.6%)</td><td></td></tr>
 				<tr><td></td><td>2</td><td class="num">6.92e+03</td><td class="num">5.46e+03 (&minus;21.1%)</td><td class="num">5.47e+03 (&minus;20.9%)</td><td></td></tr>
@@ -166,22 +153,31 @@ done = <span style="color: #007020">False</span>
 				<tr><td></td><td>3</td><td class="num">7.35e+04</td><td class="num">6.13e+04 (&minus;16.5%)</td><td class="num">6.15e+04 (&minus;16.3%)</td><td></td></tr>
 			</table>
 
-			<h3 id="fixes"> Scenario fixes in 2.0 </h3>
-			<p style="font-size: 12pt;">
-			Preparing the version 2 scenarios turned up a number of problems in the shipped scenarios and in the code that runs them. This table tracks what was wrong, what 2.0 does about it, and whether it changes the numbers a 1.0 script produced. The <a href="https://github.com/kLabUM/pystorms/blob/master/CHANGELOG.md" style="color: #003153" target="_blank">changelog</a> has the full list, including fixes outside the scenarios.
-			</p>
+			<h3 id="fixes"> Fixes that change results </h3>
 			<table class="pystorms">
-				<tr><th style="width:12%">Scenario</th><th style="width:34%">Issue in 1.0</th><th style="width:34%">Fix in 2.0</th><th>Effect on results</th></tr>
-				<tr><td>delta</td><td>Seven subcatchments in the network file carried an initial moisture deficit of 4.0. SWMM caps it at 1.0 and rejects the file (ERROR 235), so the scenario could not be built on any current engine.</td><td>Set to 0.4, reading as a misplaced decimal against the 0.187 and 0.177 on the neighbouring rows.</td><td>delta runs again. Version 2 already applied the same correction at runtime, so its numbers are unchanged.</td></tr>
-				<tr><td>epsilon</td><td>The pollutant state and the TSS loading objective read the concentration in node 001 rather than in conduit 001, which share an ID.</td><td>Link pollutants are read from the link.</td><td>epsilon performance shifts by about a tenth of a percent.</td></tr>
-				<tr><td>all</td><td>Actions passed as a dict set each valve to its position in the dict (0, 1, 2, ...) instead of the given value.</td><td>Dict values are applied to the named assets.</td><td>Only affects callers that used dicts; array and list actions were always correct.</td></tr>
-				<tr><td>all, level 3</td><td>A dropped out sensor was zeroed before noise, drift and bias were added, so it reported noise around zero rather than the flat zero the documentation described.</td><td>The zero is applied last.</td><td>Level 3 readings during dropouts. The true state and the performance measure were never affected.</td></tr>
-				<tr><td>all</td><td>An integer or unsupported <code>level</code> built the scenario and then crashed inside <code>state()</code>; an unsupported <code>version</code> silently ran version 1.</td><td>Both keywords are validated when the scenario is built. Integers are accepted; anything undefined raises <code>ValueError</code>.</td><td>None.</td></tr>
-				<tr><td>beta, zeta</td><td>Accepted <code>version="2"</code> and ran version 1 without saying so.</td><td>Raise <code>ValueError</code>, since no second version exists.</td><td>None.</td></tr>
-				<tr><td>gamma, version 2</td><td>Basins 5 and 9 were removed from the configuration lists while iterating over them, which skipped every following entry. It happened to give the right result only because the skipped entries never matched.</td><td>Rewritten as a filter.</td><td>None.</td></tr>
-				<tr><td>all</td><td>The rewritten version 2 networks, and the report and output files SWMM writes on every run, landed inside the installed package, which fails on a read-only install.</td><td>Written to a per user cache directory instead.</td><td>None.</td></tr>
-				<tr><td>all</td><td>A scenario that was stopped early could not be closed, and under pyswmm 2 the next scenario then failed with <code>MultiSimulationError</code>.</td><td><code>env.terminate()</code> and context manager support on every scenario.</td><td>None.</td></tr>
+				<tr><th style="width:12%">Scenario</th><th>Fix in 2.0</th><th style="width:34%">Effect</th></tr>
+				<tr><td>delta</td><td>Seven subcatchments had an initial moisture deficit of 4.0, which SWMM rejects. Now 0.4.</td><td>delta runs again.</td></tr>
+				<tr><td>epsilon</td><td>TSS is read from conduit 001, not node 001.</td><td>Performance shifts by about 0.1&nbsp;percent.</td></tr>
+				<tr><td>all</td><td>Actions passed as a dict set the named valves. They used to be set to 0, 1, 2, ... in dict order.</td><td>Only if you passed dicts.</td></tr>
+				<tr><td>all, level 3</td><td>A dropped out sensor reports exactly zero.</td><td>Readings during dropouts.</td></tr>
 			</table>
+			<p style="font-size: 12pt;">
+			The rest is in the <a href="https://github.com/kLabUM/pystorms/blob/master/CHANGELOG.md" style="color: #003153" target="_blank">changelog</a>.
+			</p>
+
+			<h3 id="cite"> Citing pystorms </h3>
+			<p style="font-size: 12pt;">
+			If you use pystorms, please cite:
+			</p>
+			<ul>
+				<li>Rimer, S. P., Mullapudi, A., Troutman, S. C., Ewing, G., Bowes, B. D., Akin, A. A., Sadler, J., Kertesz, R., McDonnell, B., Montestruque, L., Hathaway, J., Goodall, J. L., Norton, J., and Kerkez, B. (2023). pystorms: A simulation sandbox for the development and evaluation of stormwater control algorithms. <em>Environmental Modelling &amp; Software</em>, 162, 105635. <a href="https://doi.org/10.1016/j.envsoft.2023.105635" style="color: #003153" target="_blank">doi:10.1016/j.envsoft.2023.105635</a></li>
+			</ul>
+			<p style="font-size: 12pt;">
+			For the version 2 scenarios, the levels or the baseline controllers, also cite:
+			</p>
+			<ul>
+				<li>Dantzer, T. A., Mullapudi, A., and Kerkez, B. (2026). Bayesian optimization with unknown constraints for the design and real-time control of stormwater systems. <em>Journal of Water Resources Planning and Management</em>, 152(9), 04026029. <a href="https://doi.org/10.1061/JWRMD5.WRENG-7336" style="color: #003153" target="_blank">doi:10.1061/JWRMD5.WRENG-7336</a></li>
+			</ul>
 
 			<h3 id="ipynb"> Jupyter Notebooks </h3>
 			<p style="font-size: 12pt;">

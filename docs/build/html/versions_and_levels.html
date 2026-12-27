@@ -493,22 +493,19 @@ and calibration bias, and lets valves stick. <code class="docutils literal notra
 and adds sensors that drop out entirely.</p>
 <p><code class="docutils literal notranslate"><span class="pre">seed</span></code> makes the faults of levels 2 and 3 repeatable. It is optional and
 described under <a class="reference internal" href="#seeding">Seeding</a>.</p>
-<p><code class="docutils literal notranslate"><span class="pre">version</span></code> and <code class="docutils literal notranslate"><span class="pre">level</span></code> are independent, so you can hold the network fixed
-and vary only the measurement quality, which is usually what you want when
-testing whether a controller is robust or merely tuned.</p>
+<p><code class="docutils literal notranslate"><span class="pre">version</span></code> and <code class="docutils literal notranslate"><span class="pre">level</span></code> are independent, so you can keep the network fixed
+and change only the measurement quality.</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">pystorms</span>
 
 <span class="n">env</span> <span class="o">=</span> <span class="n">pystorms</span><span class="o">.</span><span class="n">scenarios</span><span class="o">.</span><span class="n">theta</span><span class="p">(</span><span class="n">version</span><span class="o">=</span><span class="s2">"2"</span><span class="p">,</span> <span class="n">level</span><span class="o">=</span><span class="s2">"3"</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">42</span><span class="p">)</span>
 </pre></div>
 </div>
-<p><code class="docutils literal notranslate"><span class="pre">version</span></code> and <code class="docutils literal notranslate"><span class="pre">level</span></code> accept integers as well as strings. A value a scenario does not
-define raises <code class="docutils literal notranslate"><span class="pre">ValueError</span></code> before any simulation is opened, so asking <em>beta</em>
-or <em>zeta</em> for <code class="docutils literal notranslate"><span class="pre">version=&quot;2&quot;</span></code>, or any scenario for <code class="docutils literal notranslate"><span class="pre">level=&quot;4&quot;</span></code>, fails
-immediately rather than silently running the default.</p>
+<p><code class="docutils literal notranslate"><span class="pre">version</span></code> and <code class="docutils literal notranslate"><span class="pre">level</span></code> accept integers as well as strings. A value the
+scenario does not define, such as <code class="docutils literal notranslate"><span class="pre">version=&quot;2&quot;</span></code> on <em>beta</em> or <code class="docutils literal notranslate"><span class="pre">level=&quot;4&quot;</span></code>,
+raises <code class="docutils literal notranslate"><span class="pre">ValueError</span></code>.</p>
 <section id="scenario-versions">
 <h2>Scenario versions<a class="headerlink" href="#scenario-versions" title="Link to this heading">#</a></h2>
-<p>Version 2 tightens the objective and modifies the network so that the same
-controller has less room to look good. The changes per scenario:</p>
+<p>Version 2 tightens the objective and changes the network:</p>
 <div class="pst-scrollable-table-container"><table class="table">
 <colgroup>
 <col style="width: 18.2%" />
@@ -549,23 +546,22 @@ runs to the middle of February with 10 percent more rainfall.</p></td>
 </tbody>
 </table>
 </div>
-<p>The version 2 networks are built when the scenario is constructed, by
-rewriting the shipped SWMM input file with <code class="docutils literal notranslate"><span class="pre">swmmio</span></code>. The shipped file is not
-touched. The rewritten copy, together with the <code class="docutils literal notranslate"><span class="pre">.rpt</span></code> and <code class="docutils literal notranslate"><span class="pre">.out</span></code> files SWMM
-writes for every run, goes to a per user cache directory: <code class="docutils literal notranslate"><span class="pre">$PYSTORMS_CACHE</span></code>
-if set, otherwise <code class="docutils literal notranslate"><span class="pre">$XDG_CACHE_HOME/pystorms/networks</span></code> or
+<p>pystorms builds the version 2 network when you create the scenario, by
+rewriting a copy of the shipped SWMM input file. The copy, and the <code class="docutils literal notranslate"><span class="pre">.rpt</span></code>
+and <code class="docutils literal notranslate"><span class="pre">.out</span></code> files SWMM writes on every run, go to a cache directory:
+<code class="docutils literal notranslate"><span class="pre">$PYSTORMS_CACHE</span></code> if set, otherwise <code class="docutils literal notranslate"><span class="pre">$XDG_CACHE_HOME/pystorms/networks</span></code> or
 <code class="docutils literal notranslate"><span class="pre">~/.cache/pystorms/networks</span></code>.</p>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
-<p>Processes that build the same version 2 scenario at the same time write
-the same derived file. When running scenarios in parallel, give every
-worker its own <code class="docutils literal notranslate"><span class="pre">PYSTORMS_CACHE</span></code> directory.</p>
+<p>Workers that build the same version 2 scenario at the same time write the
+same file. When you run scenarios in parallel, give each worker its own
+<code class="docutils literal notranslate"><span class="pre">PYSTORMS_CACHE</span></code> directory.</p>
 </div>
 </section>
 <section id="difficulty-levels">
 <h2>Difficulty levels<a class="headerlink" href="#difficulty-levels" title="Link to this heading">#</a></h2>
-<p>The fault schedule is drawn once, when the scenario is built. From then on
-<code class="code docutils literal notranslate"><span class="pre">state()</span></code> and <code class="code docutils literal notranslate"><span class="pre">step()</span></code> apply it without being told again.</p>
+<p>pystorms draws the faults once, when you build the scenario.
+<code class="code docutils literal notranslate"><span class="pre">state()</span></code> and <code class="code docutils literal notranslate"><span class="pre">step()</span></code> then apply them on every call.</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">env</span> <span class="o">=</span> <span class="n">pystorms</span><span class="o">.</span><span class="n">scenarios</span><span class="o">.</span><span class="n">theta</span><span class="p">(</span><span class="n">level</span><span class="o">=</span><span class="s2">"2"</span><span class="p">)</span>   <span class="c1"># draws the fault schedule</span>
 <span class="n">done</span> <span class="o">=</span> <span class="kc">False</span>
 <span class="k">while</span> <span class="ow">not</span> <span class="n">done</span><span class="p">:</span>
@@ -615,7 +611,7 @@ percent of the event</p></td>
 </tbody>
 </table>
 </div>
-<p>A few consequences worth knowing:</p>
+<p>Keep in mind:</p>
 <ul class="simple">
 <li><p>Noise, drift and bias are lengths, and they are applied to every state the
 same way, including flow and pollutant concentration states.</p></li>
@@ -666,9 +662,9 @@ the scenario and record it alongside the numbers:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">env</span> <span class="o">=</span> <span class="n">pystorms</span><span class="o">.</span><span class="n">scenarios</span><span class="o">.</span><span class="n">theta</span><span class="p">(</span><span class="n">level</span><span class="o">=</span><span class="s2">"3"</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">42</span><span class="p">)</span>
 </pre></div>
 </div>
-<p>With <code class="docutils literal notranslate"><span class="pre">seed</span></code>, the faults and the noise come from a generator private to the
-scenario. Nothing else in your script that uses <code class="docutils literal notranslate"><span class="pre">numpy.random</span></code> changes them,
-and the scenario does not disturb numpy’s global random state.</p>
+<p>The scenario then uses its own random generator. Other calls to
+<code class="docutils literal notranslate"><span class="pre">numpy.random</span></code> in your script do not change the faults, and the scenario
+leaves numpy’s global random state alone.</p>
 <p>Without <code class="docutils literal notranslate"><span class="pre">seed</span></code> they are drawn from numpy’s global random state. Seeding numpy
 before construction therefore also works, and <code class="docutils literal notranslate"><span class="pre">np.random.seed(42)</span></code> gives the
 same faults as <code class="docutils literal notranslate"><span class="pre">seed=42</span></code>:</p>
@@ -683,9 +679,8 @@ for levels 2 and 3.</p>
 </section>
 <section id="comparing-controllers-fairly">
 <h3>Comparing controllers fairly<a class="headerlink" href="#comparing-controllers-fairly" title="Link to this heading">#</a></h3>
-<p>The useful question is not how a controller scores at level 1 but how much of
-that score survives when the instrumentation degrades. Averaging over several
-seeds keeps a single lucky fault schedule from deciding the answer:</p>
+<p>A single fault schedule can favour one controller by luck, so average over
+several seeds:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">evaluate</span><span class="p">(</span><span class="n">controller</span><span class="p">,</span> <span class="n">level</span><span class="p">,</span> <span class="n">seeds</span><span class="o">=</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">)):</span>
     <span class="n">scores</span> <span class="o">=</span> <span class="p">[]</span>
     <span class="k">for</span> <span class="n">seed</span> <span class="ow">in</span> <span class="n">seeds</span><span class="p">:</span>
@@ -698,10 +693,10 @@ seeds keeps a single lucky fault schedule from deciding the answer:</p>
 </pre></div>
 </div>
 <p>The <a class="reference external" href="https://github.com/kLabUM/pystorms/blob/master/tutorials/Versions_and_Levels.ipynb">Versions_and_Levels notebook</a>
-walks through all of this on <em>theta</em>, and the
+walks through all of this on <em>theta</em>. The
 <a class="reference external" href="https://github.com/kLabUM/pystorms/tree/master/baseline_controllers">baseline_controllers</a>
-directory of the repository holds the controller implementations, tuned
-parameters and analysis scripts behind the accompanying manuscript.</p>
+directory holds the controllers, tuned parameters and analysis scripts behind
+<a class="reference external" href="https://doi.org/10.1061/JWRMD5.WRENG-7336">Dantzer et al. (2026)</a>.</p>
 </section>
 </section>
 <section id="changes-to-reported-numbers-in-2-0">

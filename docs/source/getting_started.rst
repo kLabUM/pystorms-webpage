@@ -119,17 +119,34 @@ Background
 Citation
 --------
 
-.. code:: latex
+If you use ``pystorms``, please cite
+`Rimer et al. (2023) <https://doi.org/10.1016/j.envsoft.2023.105635>`_. For
+the version 2 scenarios, the levels or the baseline controllers, also cite
+`Dantzer et al. (2026) <https://doi.org/10.1061/JWRMD5.WRENG-7336>`_, which
+describes how the baseline controllers were tuned.
 
-        @article{rimer2021pystorms,
-          title={pystorms: A simulation sandbox for the development and evaluation of stormwater control algorithms},
-          author={Rimer, Sara P and Mullapudi, Abhiram and Troutman, Sara C and Ewing, Gregory and Bowes, Benjamin D and Akin, Aaron A and Sadler, Jeffrey and Kertesz, Ruben and McDonnell, Bryant and Montestruque, Luis and others},
-          journal={arXiv preprint arXiv:2110.12289},
-          year={2021},
-          doi={10.48550/arXiv.2110.12289}
-        }
+.. code:: bibtex
 
-The version 2 scenarios, the difficulty levels and the baseline controllers are described in the accompanying manuscript.
+   @article{rimer2023pystorms,
+     title={pystorms: A simulation sandbox for the development and evaluation of stormwater control algorithms},
+     author={Rimer, Sara P. and Mullapudi, Abhiram and Troutman, Sara C. and Ewing, Gregory and Bowes, Benjamin D. and Akin, Aaron A. and Sadler, Jeffrey and Kertesz, Ruben and McDonnell, Bryant and Montestruque, Luis and Hathaway, Jon and Goodall, Jonathan L. and Norton, John and Kerkez, Branko},
+     journal={Environmental Modelling \& Software},
+     volume={162},
+     pages={105635},
+     year={2023},
+     doi={10.1016/j.envsoft.2023.105635}
+   }
+
+   @article{dantzer2026bayesian,
+     title={Bayesian optimization with unknown constraints for the design and real-time control of stormwater systems},
+     author={Dantzer, Travis Adrian and Mullapudi, Abhiram and Kerkez, Branko},
+     journal={Journal of Water Resources Planning and Management},
+     volume={152},
+     number={9},
+     pages={04026029},
+     year={2026},
+     doi={10.1061/JWRMD5.WRENG-7336}
+   }
 
 License
 -------

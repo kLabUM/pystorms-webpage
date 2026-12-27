@@ -16,9 +16,8 @@ and adds sensors that drop out entirely.
 ``seed`` makes the faults of levels 2 and 3 repeatable. It is optional and
 described under `Seeding`_.
 
-``version`` and ``level`` are independent, so you can hold the network fixed
-and vary only the measurement quality, which is usually what you want when
-testing whether a controller is robust or merely tuned.
+``version`` and ``level`` are independent, so you can keep the network fixed
+and change only the measurement quality.
 
 .. code:: python
 
@@ -26,16 +25,14 @@ testing whether a controller is robust or merely tuned.
 
    env = pystorms.scenarios.theta(version="2", level="3", seed=42)
 
-``version`` and ``level`` accept integers as well as strings. A value a scenario does not
-define raises ``ValueError`` before any simulation is opened, so asking *beta*
-or *zeta* for ``version="2"``, or any scenario for ``level="4"``, fails
-immediately rather than silently running the default.
+``version`` and ``level`` accept integers as well as strings. A value the
+scenario does not define, such as ``version="2"`` on *beta* or ``level="4"``,
+raises ``ValueError``.
 
 Scenario versions
 =================
 
-Version 2 tightens the objective and modifies the network so that the same
-controller has less room to look good. The changes per scenario:
+Version 2 tightens the objective and changes the network:
 
 .. list-table::
    :header-rows: 1
@@ -64,24 +61,23 @@ controller has less room to look good. The changes per scenario:
    * - beta, zeta
      - No second version.
 
-The version 2 networks are built when the scenario is constructed, by
-rewriting the shipped SWMM input file with ``swmmio``. The shipped file is not
-touched. The rewritten copy, together with the ``.rpt`` and ``.out`` files SWMM
-writes for every run, goes to a per user cache directory: ``$PYSTORMS_CACHE``
-if set, otherwise ``$XDG_CACHE_HOME/pystorms/networks`` or
+pystorms builds the version 2 network when you create the scenario, by
+rewriting a copy of the shipped SWMM input file. The copy, and the ``.rpt``
+and ``.out`` files SWMM writes on every run, go to a cache directory:
+``$PYSTORMS_CACHE`` if set, otherwise ``$XDG_CACHE_HOME/pystorms/networks`` or
 ``~/.cache/pystorms/networks``.
 
 .. note::
 
-   Processes that build the same version 2 scenario at the same time write
-   the same derived file. When running scenarios in parallel, give every
-   worker its own ``PYSTORMS_CACHE`` directory.
+   Workers that build the same version 2 scenario at the same time write the
+   same file. When you run scenarios in parallel, give each worker its own
+   ``PYSTORMS_CACHE`` directory.
 
 Difficulty levels
 =================
 
-The fault schedule is drawn once, when the scenario is built. From then on
-:code:`state()` and :code:`step()` apply it without being told again.
+pystorms draws the faults once, when you build the scenario.
+:code:`state()` and :code:`step()` then apply them on every call.
 
 .. code:: python
 
@@ -122,7 +118,7 @@ Lengths below are metres and are converted for networks that run in US units.
      - Each sensor has an 80 percent chance of dropping out once, for 5 to 20
        percent of the event
 
-A few consequences worth knowing:
+Keep in mind:
 
 - Noise, drift and bias are lengths, and they are applied to every state the
   same way, including flow and pollutant concentration states.
@@ -178,9 +174,9 @@ the scenario and record it alongside the numbers:
 
    env = pystorms.scenarios.theta(level="3", seed=42)
 
-With ``seed``, the faults and the noise come from a generator private to the
-scenario. Nothing else in your script that uses ``numpy.random`` changes them,
-and the scenario does not disturb numpy's global random state.
+The scenario then uses its own random generator. Other calls to
+``numpy.random`` in your script do not change the faults, and the scenario
+leaves numpy's global random state alone.
 
 Without ``seed`` they are drawn from numpy's global random state. Seeding numpy
 before construction therefore also works, and ``np.random.seed(42)`` gives the
@@ -199,9 +195,8 @@ for levels 2 and 3.
 Comparing controllers fairly
 ----------------------------
 
-The useful question is not how a controller scores at level 1 but how much of
-that score survives when the instrumentation degrades. Averaging over several
-seeds keeps a single lucky fault schedule from deciding the answer:
+A single fault schedule can favour one controller by luck, so average over
+several seeds:
 
 .. code:: python
 
@@ -216,10 +211,10 @@ seeds keeps a single lucky fault schedule from deciding the answer:
        return np.mean(scores), np.std(scores)
 
 The `Versions_and_Levels notebook <https://github.com/kLabUM/pystorms/blob/master/tutorials/Versions_and_Levels.ipynb>`_
-walks through all of this on *theta*, and the
+walks through all of this on *theta*. The
 `baseline_controllers <https://github.com/kLabUM/pystorms/tree/master/baseline_controllers>`_
-directory of the repository holds the controller implementations, tuned
-parameters and analysis scripts behind the accompanying manuscript.
+directory holds the controllers, tuned parameters and analysis scripts behind
+`Dantzer et al. (2026) <https://doi.org/10.1061/JWRMD5.WRENG-7336>`_.
 
 Changes to reported numbers in 2.0
 ==================================
