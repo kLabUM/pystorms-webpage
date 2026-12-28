@@ -530,8 +530,9 @@ request</a></p>
 <p>Please create a unit test for the code addition or any contribution you
 wish to make to the library. This repository uses <code class="docutils literal notranslate"><span class="pre">pytest</span></code> for testing.
 Unit tests can be found in <code class="docutils literal notranslate"><span class="pre">tests/</span></code> and run with</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>pip<span class="w"> </span>install<span class="w"> </span>-e<span class="w"> </span>.<span class="w"> </span>pytest
-pytest<span class="w"> </span>tests
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>uv<span class="w"> </span>venv
+uv<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>-e<span class="w"> </span>.<span class="w"> </span>pytest
+uv<span class="w"> </span>run<span class="w"> </span>--no-sync<span class="w"> </span>pytest<span class="w"> </span>tests
 </pre></div>
 </div>
 <p>Continuous integration runs the same suite on Linux, macOS and Windows for
@@ -541,11 +542,11 @@ in a temporary directory, so they leave nothing behind.</p>
 </section>
 <section id="code-style">
 <h2>Code style<a class="headerlink" href="#code-style" title="Link to this heading">#</a></h2>
-<p>Format your changes with <a class="reference external" href="https://github.com/psf/black">black</a> before you
-commit. Continuous integration checks the formatting and runs pyflakes through
-<code class="docutils literal notranslate"><span class="pre">ruff</span></code>. Both tools are pinned in <code class="docutils literal notranslate"><span class="pre">.github/workflows/python-package.yml</span></code>, so
-use the same versions locally:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>uvx<span class="w"> </span><span class="nv">black</span><span class="o">==</span><span class="m">26</span>.12.0<span class="w"> </span>pystorms<span class="w"> </span>tests
+<p><a class="reference external" href="https://docs.astral.sh/ruff/">ruff</a> formats the code and checks it for
+unused and undefined names. Continuous integration runs both checks with the
+version pinned in <code class="docutils literal notranslate"><span class="pre">.github/workflows/python-package.yml</span></code>, so use the same
+version before you commit:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>uvx<span class="w"> </span><span class="nv">ruff</span><span class="o">==</span><span class="m">0</span>.17.8<span class="w"> </span>format<span class="w"> </span>pystorms<span class="w"> </span>tests
 uvx<span class="w"> </span><span class="nv">ruff</span><span class="o">==</span><span class="m">0</span>.17.8<span class="w"> </span>check<span class="w"> </span>pystorms<span class="w"> </span>tests
 </pre></div>
 </div>

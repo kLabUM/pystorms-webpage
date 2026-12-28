@@ -59,8 +59,9 @@ Unit tests can be found in ``tests/`` and run with
 
 .. code:: bash
 
-   pip install -e . pytest
-   pytest tests
+   uv venv
+   uv pip install -e . pytest
+   uv run --no-sync pytest tests
 
 Continuous integration runs the same suite on Linux, macOS and Windows for
 every supported Python version on each push to ``master`` and to
@@ -70,14 +71,14 @@ in a temporary directory, so they leave nothing behind.
 Code style
 ----------
 
-Format your changes with `black <https://github.com/psf/black>`_ before you
-commit. Continuous integration checks the formatting and runs pyflakes through
-``ruff``. Both tools are pinned in ``.github/workflows/python-package.yml``, so
-use the same versions locally:
+`ruff <https://docs.astral.sh/ruff/>`_ formats the code and checks it for
+unused and undefined names. Continuous integration runs both checks with the
+version pinned in ``.github/workflows/python-package.yml``, so use the same
+version before you commit:
 
 .. code:: bash
 
-   uvx black==26.12.0 pystorms tests
+   uvx ruff==0.17.8 format pystorms tests
    uvx ruff==0.17.8 check pystorms tests
 
 The formatter does not cover naming or docstrings, so:
