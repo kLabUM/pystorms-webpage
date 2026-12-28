@@ -67,6 +67,28 @@ every supported Python version on each push to ``master`` and to
 ``release/**`` branches. Tests keep their derived networks and SWMM run files
 in a temporary directory, so they leave nothing behind.
 
+Code style
+----------
+
+Format your changes with `black <https://github.com/psf/black>`_ before you
+commit. Continuous integration checks the formatting and runs pyflakes through
+``ruff``. Both tools are pinned in ``.github/workflows/python-package.yml``, so
+use the same versions locally:
+
+.. code:: bash
+
+   uvx black==26.12.0 pystorms tests
+   uvx ruff==0.17.8 check pystorms tests
+
+The formatter does not cover naming or docstrings, so:
+
+- New functions and methods use ``snake_case``. Some older private methods are
+  camelCase, such as ``_getNodeDepth``. Leave those as they are.
+- Scenario classes are lowercase and named after their Greek letter, because
+  that is the name users type.
+- Docstrings follow the `numpydoc <https://numpydoc.readthedocs.io>`_ layout
+  used in the rest of the package.
+
 Details on where to include what
 --------------------------------
 

@@ -539,6 +539,26 @@ every supported Python version on each push to <code class="docutils literal not
 <code class="docutils literal notranslate"><span class="pre">release/**</span></code> branches. Tests keep their derived networks and SWMM run files
 in a temporary directory, so they leave nothing behind.</p>
 </section>
+<section id="code-style">
+<h2>Code style<a class="headerlink" href="#code-style" title="Link to this heading">#</a></h2>
+<p>Format your changes with <a class="reference external" href="https://github.com/psf/black">black</a> before you
+commit. Continuous integration checks the formatting and runs pyflakes through
+<code class="docutils literal notranslate"><span class="pre">ruff</span></code>. Both tools are pinned in <code class="docutils literal notranslate"><span class="pre">.github/workflows/python-package.yml</span></code>, so
+use the same versions locally:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>uvx<span class="w"> </span><span class="nv">black</span><span class="o">==</span><span class="m">26</span>.12.0<span class="w"> </span>pystorms<span class="w"> </span>tests
+uvx<span class="w"> </span><span class="nv">ruff</span><span class="o">==</span><span class="m">0</span>.17.8<span class="w"> </span>check<span class="w"> </span>pystorms<span class="w"> </span>tests
+</pre></div>
+</div>
+<p>The formatter does not cover naming or docstrings, so:</p>
+<ul class="simple">
+<li><p>New functions and methods use <code class="docutils literal notranslate"><span class="pre">snake_case</span></code>. Some older private methods are
+camelCase, such as <code class="docutils literal notranslate"><span class="pre">_getNodeDepth</span></code>. Leave those as they are.</p></li>
+<li><p>Scenario classes are lowercase and named after their Greek letter, because
+that is the name users type.</p></li>
+<li><p>Docstrings follow the <a class="reference external" href="https://numpydoc.readthedocs.io">numpydoc</a> layout
+used in the rest of the package.</p></li>
+</ul>
+</section>
 <section id="details-on-where-to-include-what">
 <h2>Details on where to include what<a class="headerlink" href="#details-on-where-to-include-what" title="Link to this heading">#</a></h2>
 <section id="pystorms-networks">
@@ -661,6 +681,7 @@ scenario. The <code class="docutils literal notranslate"><span class="pre">name<
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#steps-for-contributing">Steps for contributing</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#addressing-a-bug-fix">Addressing a bug fix</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#testing">Testing</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#code-style">Code style</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#details-on-where-to-include-what">Details on where to include what</a><ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pystorms-networks"><code class="docutils literal notranslate"><span class="pre">pystorms/networks</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pystorms-utilities-py"><code class="docutils literal notranslate"><span class="pre">pystorms/utilities.py</span></code></a></li>
